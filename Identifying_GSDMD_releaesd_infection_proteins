@@ -1,1 +1,32 @@
 
+
+raw_dat_TMT <- read_excel("TMT_quantifications_proteins.xlsx")
+raw_dat_TMT_df <- data.frame(raw_dat_TMT)
+
+#filtering protein with significance above 15 and two peptides
+dat_TMT_df <- raw_dat_TMT_df %>% filter(Significance > 15, X.Peptides >= 2)
+#replace all 0 with 1 to avoid division by 0:
+dat_TMT_df[dat_TMT_df == 0] <- 1
+
+#filtering only for human from the accession::
+dat_TMT_df <- dat_TMT_df %>% filter(grepl("_HUMAN", dat_TMT_df$Accession))
+
+#editing the accession to make it row names:
+rownames(dat_TMT_df) <- dat_TMT_df$Accession
+dat_TMT_df$Symbols <- gsub("\\|.*", "", row.names(dat_TMT_df))
+row.names(dat_TMT_df) <- dat_TMT_df$Symbols
+
+#filtering proteins using two criteria:  #this will give 149 proteins 10.27.25                           
+dat_TMT_df_filtered <- dat_TMT_df %>% 
+  filter(Ect1.wt.infected.Intensity > Ect1.wt.uninfected.Intensity & 
+         Ect1.wt.infected.Intensity > Ect1.GSDMD.KO.infected.Intensity)
+
+
+#performing two way anova across the three bioligically indepdent experiments
+
+
+
+
+
+
+
